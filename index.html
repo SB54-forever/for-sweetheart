@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>For Barakat</title>
+    <style>
+        body { margin: 0; background: radial-gradient(circle, #1a0000, #000); overflow: hidden; }
+        canvas { display: block; }
+        .text {
+            position: absolute; 
+            top: 12%; 
+            width: 100%; 
+            text-align: center;
+            color: #ff4d6d; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: bold;
+            font-size: 45px; 
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.9);
+            direction: rtl;
+        }
+    </style>
+</head>
+<body>
+    <div class="text"> احبچ بروكتي</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        const points = [];
+        for (let t = 0; t <= Math.PI * 2; t += 0.01) {
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            let y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            points.push(new THREE.Vector3(x * 0.7, y * 0.7, 0));
+        }
+
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const material = new THREE.PointsMaterial({ color: 0xff4d6d, size: 0.18 });
+        const heartPoints = new THREE.Points(geometry, material);
+        scene.add(heartPoints);
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const count = 1800;
+        const pos = new Float32Array(count * 3);
+        for(let i = 0; i < count * 3; i++) {
+            pos[i] = (Math.random() - 0.5) * 70;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const particlesMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.06, transparent: true, opacity: 0.4 });
+        const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particles);
+
+        camera.position.z = 30;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            heartPoints.rotation.y += 0.008;
+            let scale = 1 + Math.sin(Date.now() * 0.004) * 0.12;
+            heartPoints.scale.set(scale, scale, scale);
+            particles.rotation.y += 0.0005;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
